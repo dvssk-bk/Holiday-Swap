@@ -1,7 +1,14 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+// The publishable key is safe to ship to browsers — access is limited by RLS.
+// Environment variables (GitHub Actions secrets / .env) still take precedence.
+const fallbackUrl = 'https://qejyuhufttfinmhnblzr.supabase.co'
+const fallbackKey = 'sb_publishable_E7zoLzv3u4BmqHhvmJFqgg_qmb4QnCr'
+
+const url =
+  (import.meta.env.VITE_SUPABASE_URL as string | undefined) || fallbackUrl
+const anonKey =
+  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || fallbackKey
 
 export const isSupabaseConfigured = Boolean(
   url && anonKey && url.startsWith('https://') && !url.includes('your-project'),

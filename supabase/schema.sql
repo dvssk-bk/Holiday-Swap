@@ -338,6 +338,17 @@ revoke all on function public.claim_offer(uuid, text) from public;
 grant execute on function public.claim_offer(uuid, text) to authenticated;
 
 -- ------------------------------------------------------------
+--  Права доступа для Data API (RLS всё равно ограничивает строки)
+-- ------------------------------------------------------------
+grant usage on schema public to authenticated;
+
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update on public.contacts to authenticated;
+grant select, insert, update on public.offers to authenticated;
+grant select, delete on public.claims to authenticated;
+grant select on public.matches to authenticated;
+
+-- ------------------------------------------------------------
 --  Готово. Проверка:
 --    select * from public.offers;
 --    select * from public.matches;

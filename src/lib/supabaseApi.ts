@@ -229,7 +229,9 @@ export const supabaseApi: Api = {
 
     const { error: uploadError } = await bucket.upload(path, file, {
       contentType: file.type || 'image/jpeg',
-      cacheControl: '3600',
+      // Each upload gets a unique filename, so it can be cached for a year:
+      // repeat views then barely consume storage egress.
+      cacheControl: '31536000',
       upsert: false,
     })
     if (uploadError) throw uploadError

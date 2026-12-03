@@ -1,0 +1,476 @@
+/* =========================================================
+   Магия: момент, когда пара найдена
+   ========================================================= */
+
+.magic-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  overflow-y: auto;
+  background:
+    radial-gradient(800px 600px at 50% 20%, rgba(31, 111, 92, 0.22), transparent 65%),
+    radial-gradient(600px 500px at 20% 90%, rgba(232, 200, 122, 0.08), transparent 65%),
+    #060a11;
+  animation: fadeIn 0.35s ease;
+}
+
+.magic-aurora {
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 420px at 30% 30%, rgba(232, 200, 122, 0.1), transparent 70%),
+    radial-gradient(620px 500px at 75% 70%, rgba(31, 111, 92, 0.18), transparent 70%);
+  animation: auroraShift 10s ease-in-out infinite alternate;
+}
+
+.magic-stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.magic-stars span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(232, 200, 122, 0.8);
+  animation: starTwinkle 4s ease-in-out infinite;
+}
+
+.magic-close {
+  position: fixed;
+  top: 22px;
+  right: 22px;
+  z-index: 1600;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: rgba(10, 16, 25, 0.7);
+  color: var(--muted-strong);
+  backdrop-filter: blur(8px);
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.magic-close:hover {
+  color: var(--gold);
+  border-color: var(--border-gold);
+}
+
+/* ---------- Фаза ожидания ---------- */
+
+.magic-summon {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: fadeIn 0.4s ease;
+}
+
+.magic-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 140px;
+  margin-bottom: 34px;
+  border: 1px solid rgba(232, 200, 122, 0.4);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 40% 35%, rgba(244, 223, 168, 0.3), transparent 60%),
+    rgba(232, 200, 122, 0.06);
+  color: var(--gold);
+  box-shadow:
+    0 0 70px rgba(232, 200, 122, 0.25),
+    inset 0 0 40px rgba(232, 200, 122, 0.1);
+  animation: magicPulse 1.8s ease-in-out infinite;
+}
+
+.magic-ring {
+  position: absolute;
+  inset: -20px;
+  border: 1px solid rgba(232, 200, 122, 0.3);
+  border-radius: 50%;
+  animation: ringPulse 2.4s ease-out infinite;
+}
+
+.magic-ring-2 {
+  inset: -42px;
+  border-color: rgba(127, 209, 173, 0.16);
+  animation-delay: 0.5s;
+}
+
+.magic-ring-3 {
+  inset: -68px;
+  border-color: rgba(232, 200, 122, 0.1);
+  animation-delay: 1s;
+}
+
+.magic-kicker {
+  display: block;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.magic-summon h2 {
+  margin: 12px 0 6px;
+  font-size: clamp(38px, 6vw, 56px);
+  line-height: 1.05;
+}
+
+.magic-summon p {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* ---------- Фаза раскрытия ---------- */
+
+.magic-reveal {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 540px;
+  margin: auto;
+  padding: 36px 34px 30px;
+  border: 1px solid var(--border-gold);
+  border-radius: 32px;
+  background:
+    radial-gradient(420px 260px at 50% -10%, rgba(232, 200, 122, 0.14), transparent 70%),
+    linear-gradient(180deg, rgba(18, 29, 44, 0.97), rgba(8, 13, 21, 0.98));
+  box-shadow:
+    0 40px 100px rgba(0, 0, 0, 0.55),
+    0 0 80px rgba(232, 200, 122, 0.06);
+  text-align: center;
+  animation: revealUp 0.85s var(--ease) both;
+}
+
+.magic-couple {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 20px 0 6px;
+}
+
+.magic-avatar-halo {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.magic-avatar-halo::before {
+  content: '';
+  position: absolute;
+  inset: -13px;
+  border: 1px dashed rgba(232, 200, 122, 0.4);
+  border-radius: 50%;
+  animation: spinSlow 24s linear infinite;
+}
+
+.magic-avatar-halo::after {
+  content: '';
+  position: absolute;
+  inset: -26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 200, 122, 0.18), transparent 68%);
+  z-index: -1;
+}
+
+.magic-heart {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-left: -8px;
+  border: 1px solid var(--border-gold);
+  border-radius: 50%;
+  background: #16202b;
+  color: var(--gold);
+  box-shadow: 0 0 22px rgba(232, 200, 122, 0.35);
+  animation: heartBeat 2.4s ease-in-out infinite;
+}
+
+.magic-name {
+  margin-top: 10px;
+  font-size: clamp(36px, 6vw, 48px);
+  line-height: 1.05;
+}
+
+.magic-sub {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.magic-role-note {
+  max-width: 400px;
+  margin: 14px auto 0;
+  color: var(--text-soft);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.magic-offer-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin-top: 16px;
+  padding: 7px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--muted-strong);
+  font-size: 10.5px;
+}
+
+.magic-offer-line svg {
+  flex-shrink: 0;
+  color: var(--gold);
+}
+
+.magic-offer-line span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.magic-contact-card {
+  margin-top: 22px;
+  padding: 19px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: rgba(0, 0, 0, 0.22);
+  text-align: left;
+}
+
+.magic-contact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.magic-contact-head h3 {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-strong);
+}
+
+.magic-preferred {
+  color: var(--gold);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.magic-contacts li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.magic-contact-icon {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-gold);
+  border-radius: 10px;
+  background: rgba(232, 200, 122, 0.06);
+  color: var(--gold);
+}
+
+.magic-contact-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.magic-contact-label {
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.magic-contact-value {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.magic-contact-value:hover {
+  color: var(--gold);
+}
+
+.magic-copy {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.magic-copy:hover {
+  color: var(--gold);
+  border-color: var(--border-gold);
+}
+
+.magic-copy-all {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.magic-no-contacts {
+  padding: 6px 0 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.magic-about {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 0 4px;
+  text-align: left;
+}
+
+.magic-about p {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  color: var(--text-soft);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.magic-about span {
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.magic-done {
+  margin-top: 22px;
+}
+
+/* ---------- Анимации ---------- */
+
+@keyframes auroraShift {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+    opacity: 0.75;
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes magicPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 55px rgba(232, 200, 122, 0.2),
+      inset 0 0 35px rgba(232, 200, 122, 0.08);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow:
+      0 0 95px rgba(232, 200, 122, 0.36),
+      inset 0 0 45px rgba(232, 200, 122, 0.14);
+  }
+}
+
+@keyframes ringPulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes heartBeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.14);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.09);
+  }
+}

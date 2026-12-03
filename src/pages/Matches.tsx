@@ -132,7 +132,12 @@ export default function Matches() {
                 <article className="match-card" key={match.id}>
                   <div className="match-card-top">
                     <span className="match-avatar-wrap">
-                      <Avatar name={match.partner.name} id={match.partner.id} size={58} />
+                      <Avatar
+                        name={match.partner.name}
+                        id={match.partner.id}
+                        src={match.partner.avatarUrl}
+                        size={58}
+                      />
                       <span className="match-avatar-spark" aria-hidden="true">
                         ✦
                       </span>

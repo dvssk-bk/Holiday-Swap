@@ -192,7 +192,12 @@ export default function MagicReveal({ match, onClose }: MagicRevealProps) {
 
           <div className="magic-couple">
             <span className="magic-avatar-halo">
-              <Avatar name={match.partner.name} id={match.partner.id} size={86} />
+              <Avatar
+                name={match.partner.name}
+                id={match.partner.id}
+                src={match.partner.avatarUrl}
+                size={86}
+              />
             </span>
             <span className="magic-heart" aria-hidden="true">
               <Heart size={16} fill="currentColor" />

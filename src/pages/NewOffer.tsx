@@ -217,7 +217,12 @@ export default function NewOffer() {
 
           <div className="summary-offer">
             <div className="mini-owner">
-              <Avatar name={profile?.name ?? 'Вы'} id={profile?.id} size={38} />
+              <Avatar
+                name={profile?.name ?? 'Вы'}
+                id={profile?.id}
+                src={profile?.avatarUrl}
+                size={38}
+              />
               <div>
                 <strong>{profile?.name ?? 'Вы'}</strong>
                 <span>{profile?.city || 'Ваш город'}</span>

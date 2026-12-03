@@ -51,7 +51,12 @@ export default function Layout() {
               <span>Создать</span>
             </Link>
             <Link to="/profile" className="user-chip" title="Мой профиль">
-              <Avatar name={profile?.name ?? 'Я'} id={profile?.id} size={34} />
+              <Avatar
+                name={profile?.name ?? 'Я'}
+                id={profile?.id}
+                src={profile?.avatarUrl}
+                size={34}
+              />
               <span className="user-chip-name">{profile?.name}</span>
             </Link>
             <button className="icon-btn" onClick={logout} title="Выйти" aria-label="Выйти">

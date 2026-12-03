@@ -49,6 +49,13 @@ const ERROR_MAP: Record<string, string> = {
   offer_closed: 'Предложение уже закрыто',
   offer_not_found: 'Предложение не найдено',
   not_authenticated: 'Нужно войти в аккаунт',
+  profile_not_found: 'Сначала заполните профиль',
+  avatar_not_image: 'Выберите изображение',
+  avatar_process_failed: 'Не удалось обработать фото. Попробуйте JPG или PNG.',
+  'Bucket not found': 'Хранилище аватаров не настроено. Запустите SQL-схему проекта.',
+  'Payload too large': 'Фото слишком большое',
+  'exceeded the maximum allowed size': 'Фото слишком большое',
+  'invalid mime type': 'Поддерживаются только изображения JPG, PNG или WebP',
   'Failed to fetch': 'Нет соединения с сервером. Проверьте интернет.',
 }
 

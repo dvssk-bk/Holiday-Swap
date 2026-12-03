@@ -1,8 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowUpRight,
+  Camera,
   Check,
   Gift,
   Link2,
@@ -15,6 +16,7 @@ import {
   Send,
   ShieldCheck,
   Sparkles,
+  Trash2,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { api } from '../lib/api'
@@ -23,6 +25,7 @@ import type { ContactsInput, ProfileInput } from '../lib/types'
 import PageHeader from '../components/PageHeader'
 import Avatar from '../components/Avatar'
 import FormField from '../components/FormField'
+import { prepareAvatar } from '../lib/image'
 import { formatDate, formatMoney, humanizeError, plural } from '../lib/utils'
 
 const PREFERRED = ['Telegram', 'WhatsApp', 'Телефон', 'ВКонтакте', 'Другое']
@@ -49,8 +52,10 @@ export default function ProfilePage() {
   })
   const [profileBusy, setProfileBusy] = useState(false)
   const [contactsBusy, setContactsBusy] = useState(false)
+  const [avatarBusy, setAvatarBusy] = useState(false)
   const [profileError, setProfileError] = useState<string | null>(null)
   const [contactsError, setContactsError] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const matchesQuery = useQuery({ queryKey: ['matches'], queryFn: api.listMatches })
   const offersQuery = useQuery({ queryKey: ['offers'], queryFn: api.listOffers })
@@ -124,6 +129,58 @@ export default function ProfilePage() {
     }
   }
 
+  const refreshAvatarViews = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['offers'] }),
+      queryClient.invalidateQueries({ queryKey: ['offer'] }),
+      queryClient.invalidateQueries({ queryKey: ['matches'] }),
+    ])
+
+  const onAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error('Фото слишком большое — выберите файл до 15 МБ')
+      return
+    }
+
+    setAvatarBusy(true)
+    try {
+      const prepared = await prepareAvatar(file)
+      const saved = await api.uploadAvatar(prepared)
+      setProfile(saved)
+      await refreshAvatarViews()
+      toast.success('Фото профиля обновлено')
+    } catch (error) {
+      if (error instanceof Error && error.message === 'avatar_not_image') {
+        toast.error('Выберите изображение')
+      } else if (error instanceof Error && error.message === 'avatar_process_failed') {
+        toast.error('Не удалось обработать фото. Попробуйте JPG или PNG.')
+      } else {
+        toast.error(humanizeError(error))
+      }
+    } finally {
+      setAvatarBusy(false)
+    }
+  }
+
+  const removeAvatar = async () => {
+    setAvatarBusy(true)
+    try {
+      const saved = await api.removeAvatar()
+      setProfile(saved)
+      await refreshAvatarViews()
+      toast.success('Фото профиля удалено')
+    } catch (error) {
+      toast.error(humanizeError(error))
+    } finally {
+      setAvatarBusy(false)
+    }
+  }
+
   const logout = async () => {
     await signOut()
     navigate('/')
@@ -144,7 +201,46 @@ export default function ProfilePage() {
       />
 
       <section className="profile-hero panel">
-        <Avatar name={profile.name} id={profile.id} size={78} />
+        <div className="profile-avatar-wrap">
+          <button
+            type="button"
+            className="profile-avatar-button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={avatarBusy}
+            title="Изменить фото"
+            aria-label="Изменить фото профиля"
+          >
+            <Avatar
+              name={profile.name}
+              id={profile.id}
+              src={profile.avatarUrl}
+              size={78}
+            />
+            <span className="avatar-edit-badge" aria-hidden="true">
+              {avatarBusy ? <Loader2 size={13} className="spin" /> : <Camera size={13} />}
+            </span>
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="avatar-file-input"
+            onChange={onAvatarChange}
+          />
+          {profile.avatarUrl ? (
+            <button
+              type="button"
+              className="avatar-remove"
+              onClick={removeAvatar}
+              disabled={avatarBusy}
+            >
+              <Trash2 size={11} />
+              Удалить фото
+            </button>
+          ) : (
+            <span className="avatar-hint">Нажмите на фото</span>
+          )}
+        </div>
         <div className="profile-hero-id">
           <h2>{profile.name}</h2>
           <div className="profile-hero-meta">

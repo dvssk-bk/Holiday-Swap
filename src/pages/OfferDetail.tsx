@@ -152,7 +152,12 @@ export default function OfferDetail() {
           <article className="panel offer-hero">
             <div className="offer-hero-top">
               <div className="offer-owner">
-                <Avatar name={owner?.name ?? 'Участник'} id={offer.ownerId} size={46} />
+                <Avatar
+                  name={owner?.name ?? 'Участник'}
+                  id={offer.ownerId}
+                  src={owner?.avatarUrl}
+                  size={46}
+                />
                 <div className="offer-owner-text">
                   <span className="offer-owner-name">{owner?.name ?? 'Участник'}</span>
                   <span className="offer-owner-meta">
@@ -237,6 +242,7 @@ export default function OfferDetail() {
                     <Avatar
                       name={claim.profile?.name ?? 'Участник'}
                       id={claim.userId}
+                      src={claim.profile?.avatarUrl}
                       size={42}
                     />
                     <div className="responder-body">

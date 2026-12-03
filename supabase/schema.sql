@@ -19,9 +19,13 @@ create table if not exists public.profiles (
   occupation text check (char_length(occupation) <= 120),
   character_traits text check (char_length(character_traits) <= 200),
   favorite_colors text check (char_length(favorite_colors) <= 200),
+  avatar_url text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Для уже существующих проектов: добавить колонку без пересоздания таблицы.
+alter table public.profiles add column if not exists avatar_url text;
 
 -- ------------------------------------------------------------
 --  Приватные контакты (видны только владельцу и его паре)
@@ -347,6 +351,55 @@ grant select, insert, update on public.contacts to authenticated;
 grant select, insert, update on public.offers to authenticated;
 grant select, delete on public.claims to authenticated;
 grant select on public.matches to authenticated;
+
+-- ------------------------------------------------------------
+--  Аватары: публичное хранилище, писать может только владелец
+-- ------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'avatars',
+  'avatars',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists avatars_public_read on storage.objects;
+create policy avatars_public_read on storage.objects
+  for select
+  using (bucket_id = 'avatars');
+
+drop policy if exists avatars_insert_own on storage.objects;
+create policy avatars_insert_own on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+drop policy if exists avatars_update_own on storage.objects;
+create policy avatars_update_own on storage.objects
+  for update to authenticated
+  using (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  )
+  with check (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+drop policy if exists avatars_delete_own on storage.objects;
+create policy avatars_delete_own on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
 
 -- ------------------------------------------------------------
 --  Готово. Проверка:

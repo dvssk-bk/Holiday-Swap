@@ -54,8 +54,18 @@ function profile(
     occupation,
     characterTraits: traits,
     favoriteColors: colors,
+    avatarUrl: null,
     createdAt,
   }
+}
+
+function readFileAsDataUrl(file: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('avatar_read_failed'))
+    reader.readAsDataURL(file)
+  })
 }
 
 function createSeed(): DemoDb {
@@ -404,10 +414,34 @@ export const demoApi: Api = {
       occupation: input.occupation.trim() || null,
       characterTraits: input.characterTraits.trim() || null,
       favoriteColors: input.favoriteColors.trim() || null,
+      avatarUrl: existing?.avatarUrl ?? null,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     }
     db.profiles = db.profiles.filter((p) => p.id !== user.id)
     db.profiles.push(next)
+    saveDb(db)
+    return next
+  },
+
+  async uploadAvatar(file) {
+    const db = loadDb()
+    const user = requireSession(db)
+    const existing = findProfile(db, user.id)
+    if (!existing) throw new Error('profile_not_found')
+    const avatarUrl = await readFileAsDataUrl(file)
+    const next: Profile = { ...existing, avatarUrl }
+    db.profiles = db.profiles.map((p) => (p.id === user.id ? next : p))
+    saveDb(db)
+    return next
+  },
+
+  async removeAvatar() {
+    const db = loadDb()
+    const user = requireSession(db)
+    const existing = findProfile(db, user.id)
+    if (!existing) throw new Error('profile_not_found')
+    const next: Profile = { ...existing, avatarUrl: null }
+    db.profiles = db.profiles.map((p) => (p.id === user.id ? next : p))
     saveDb(db)
     return next
   },

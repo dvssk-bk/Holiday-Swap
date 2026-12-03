@@ -15,6 +15,14 @@ import type {
 
 const s = supabase!
 
+const AVATAR_URL_MARKER = '/storage/v1/object/public/avatars/'
+
+function storagePathFromPublicUrl(url: string | null): string | null {
+  if (!url) return null
+  const index = url.indexOf(AVATAR_URL_MARKER)
+  return index >= 0 ? url.slice(index + AVATAR_URL_MARKER.length) : null
+}
+
 interface ProfileRow {
   id: string
   name: string
@@ -24,6 +32,7 @@ interface ProfileRow {
   occupation: string | null
   character_traits: string | null
   favorite_colors: string | null
+  avatar_url: string | null
   created_at: string
 }
 
@@ -79,6 +88,7 @@ function mapProfile(row: ProfileRow): Profile {
     occupation: row.occupation,
     characterTraits: row.character_traits,
     favoriteColors: row.favorite_colors,
+    avatarUrl: row.avatar_url,
     createdAt: row.created_at,
   }
 }
@@ -201,6 +211,68 @@ export const supabaseApi: Api = {
       .select()
       .single<ProfileRow>()
     if (error) throw error
+    return mapProfile(data)
+  },
+
+  async uploadAvatar(file) {
+    const user = await requireUser()
+    const extension =
+      file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'
+    const path = `${user.id}/avatar-${Date.now()}.${extension}`
+    const bucket = s.storage.from('avatars')
+
+    const { data: current } = await s
+      .from('profiles')
+      .select('avatar_url')
+      .eq('id', user.id)
+      .maybeSingle<{ avatar_url: string | null }>()
+
+    const { error: uploadError } = await bucket.upload(path, file, {
+      contentType: file.type || 'image/jpeg',
+      cacheControl: '3600',
+      upsert: false,
+    })
+    if (uploadError) throw uploadError
+
+    const { data: publicUrlData } = bucket.getPublicUrl(path)
+    const { data, error } = await s
+      .from('profiles')
+      .update({ avatar_url: publicUrlData.publicUrl })
+      .eq('id', user.id)
+      .select()
+      .single<ProfileRow>()
+
+    if (error) {
+      await bucket.remove([path])
+      throw error
+    }
+
+    const oldPath = storagePathFromPublicUrl(current?.avatar_url ?? null)
+    if (oldPath) await bucket.remove([oldPath])
+
+    return mapProfile(data)
+  },
+
+  async removeAvatar() {
+    const user = await requireUser()
+    const { data: current, error: readError } = await s
+      .from('profiles')
+      .select('avatar_url')
+      .eq('id', user.id)
+      .maybeSingle<{ avatar_url: string | null }>()
+    if (readError) throw readError
+
+    const { data, error } = await s
+      .from('profiles')
+      .update({ avatar_url: null })
+      .eq('id', user.id)
+      .select()
+      .single<ProfileRow>()
+    if (error) throw error
+
+    const oldPath = storagePathFromPublicUrl(current?.avatar_url ?? null)
+    if (oldPath) await s.storage.from('avatars').remove([oldPath])
+
     return mapProfile(data)
   },
 

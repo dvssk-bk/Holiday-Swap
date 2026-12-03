@@ -15,6 +15,7 @@ export interface Profile {
   occupation: string | null
   characterTraits: string | null
   favoriteColors: string | null
+  avatarUrl: string | null
   createdAt: string
 }
 
@@ -107,6 +108,8 @@ export interface Api {
   onAuthStateChange(callback: () => void): () => void
   getProfile(id: string): Promise<Profile | null>
   saveProfile(input: ProfileInput): Promise<Profile>
+  uploadAvatar(file: Blob): Promise<Profile>
+  removeAvatar(): Promise<Profile>
   getContacts(userId: string): Promise<Contacts | null>
   saveContacts(input: ContactsInput): Promise<Contacts>
   listOffers(): Promise<Offer[]>

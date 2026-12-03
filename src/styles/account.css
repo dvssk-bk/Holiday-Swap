@@ -176,6 +176,90 @@
   padding: 26px;
 }
 
+.profile-avatar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.profile-avatar-button {
+  position: relative;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.profile-avatar-button .avatar {
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.profile-avatar-button:hover .avatar,
+.profile-avatar-button:focus-visible .avatar {
+  transform: scale(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 10px 26px rgba(0, 0, 0, 0.3),
+    0 0 0 3px rgba(232, 200, 122, 0.28);
+}
+
+.profile-avatar-button:focus-visible {
+  outline: none;
+}
+
+.profile-avatar-button:disabled {
+  cursor: wait;
+}
+
+.avatar-edit-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  border: 2px solid #0b1118;
+  background: var(--gold);
+  color: #17120a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.avatar-file-input {
+  display: none;
+}
+
+.avatar-hint {
+  color: var(--muted);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.avatar-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 9.5px;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.avatar-remove:hover {
+  color: var(--danger, #e88b8b);
+}
+
 .profile-hero-id {
   min-width: 0;
 }

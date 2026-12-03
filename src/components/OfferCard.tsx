@@ -22,7 +22,12 @@ export default function OfferCard({ offer }: { offer: Offer }) {
     <Link to={`/offers/${offer.id}`} className="offer-card">
       <div className="offer-card-top">
         <div className="offer-owner">
-          <Avatar name={offer.owner?.name ?? 'Участник'} id={offer.ownerId} size={40} />
+          <Avatar
+            name={offer.owner?.name ?? 'Участник'}
+            id={offer.ownerId}
+            src={offer.owner?.avatarUrl}
+            size={40}
+          />
           <div className="offer-owner-text">
             <span className="offer-owner-name">{offer.owner?.name ?? 'Участник'}</span>
             <span className="offer-owner-meta">

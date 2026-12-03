@@ -3,14 +3,15 @@ import { avatarBackground, initials } from '../lib/utils'
 interface AvatarProps {
   name: string
   id?: string
+  src?: string | null
   size?: number
   className?: string
 }
 
-export default function Avatar({ name, id, size = 44, className }: AvatarProps) {
+export default function Avatar({ name, id, src, size = 44, className }: AvatarProps) {
   return (
     <span
-      className={`avatar${className ? ` ${className}` : ''}`}
+      className={`avatar${src ? ' has-image' : ''}${className ? ` ${className}` : ''}`}
       style={{
         width: size,
         height: size,
@@ -19,7 +20,7 @@ export default function Avatar({ name, id, size = 44, className }: AvatarProps) 
       }}
       aria-hidden="true"
     >
-      {initials(name)}
+      {src ? <img src={src} alt="" loading="lazy" /> : initials(name)}
     </span>
   )
 }
